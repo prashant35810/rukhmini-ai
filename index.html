@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rukhmini AI | Ancient Ayurvedic Wisdom</title>
+    
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        deepForest: '#0f2016',
+                        jungleDark: '#1a332a',
+                        earthBrown: '#4a3b2a',
+                        sacredGold: '#c5a059',
+                        parchment: '#f0e6d2',
+                        moss: '#4f772d',
+                        clay: '#8c5e3c'
+                    },
+                    fontFamily: {
+                        serif: ['Merriweather', 'serif'],
+                        sans: ['Lato', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #0f2016; color: #f0e6d2; height: 100vh; overflow: hidden; }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .glass-panel {
+            background: rgba(26, 51, 42, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(197, 160, 89, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // --- ICONS ---
+        const Send = ({size=20}) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>;
+        const Activity = ({size=20}) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>;
+        const Sparkles = ({size=20}) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>;
+        
+        const RukhminiApp = () => {
+            const [messages, setMessages] = useState([
+                { role: 'system', content: "Namaste. I am Rukhmini, your Ayurvedic health companion. How is your Prana today?" }
+            ]);
+            const [input, setInput] = useState("");
+            const [isTyping, setIsTyping] = useState(false);
+            const bottomRef = useRef(null);
+
+            useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages]);
+
+            const formatText = (text) => {
+                if (!text) return "";
+                return text.replace(/\n/g, '<br/>').replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
+            };
+
+            const handleSend = async () => {
+                if (!input.trim()) return;
+                const userMsg = input;
+                setMessages(prev => [...prev, { role: 'user', content: userMsg }]);
+                setInput("");
+                setIsTyping(true);
+
+                try {
+                    const response = await fetch('http://localhost:5000/chat', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ message: userMsg }),
+                    });
+                    
+                    const data = await response.json();
+                    
+                    // SAFETY CHECK: Did we get a reply or an error?
+                    const aiReply = data.reply || data.error || "⚠️ I could not hear you. (Server returned no data).";
+                    
+                    setMessages(prev => [...prev, { role: 'ai', content: aiReply }]);
+                
+                } catch (error) {
+                    setMessages(prev => [...prev, { role: 'ai', content: "⚠️ **Connection Failed.** Check." }]);
+                } finally {
+                    setIsTyping(false);
+                }
+            };
+
+            return (
+                <div className="flex h-screen font-sans text-parchment">
+                    {/* SIDEBAR */}
+                    <aside className="w-80 bg-deepForest border-r border-jungleDark hidden md:flex flex-col p-6">
+                        <div className="flex items-center gap-3 mb-8">
+                            <div className="w-10 h-10 rounded-full bg-sacredGold text-deepForest flex items-center justify-center font-bold text-xl">R</div>
+                            <div>
+                                <h1 className="font-serif text-xl font-bold text-sacredGold">Rukhmini AI</h1>
+                                <p className="text-xs text-moss">Ayurvedic Healing Agent</p>
+                            </div>
+                        </div>
+                        <div className="glass-panel rounded-xl p-4">
+                            <h3 className="text-xs uppercase tracking-widest text-sacredGold mb-3 font-bold opacity-80">Quick Action</h3>
+                            <button className="w-full text-left p-2 hover:bg-jungleDark rounded flex gap-2 items-center text-sm" onClick={() => setInput("Check my Dosha imbalance")}>
+                                <Activity size={16} /> Check My Dosha
+                            </button>
+                        </div>
+                    </aside>
+
+                    {/* MAIN CHAT */}
+                    <main className="flex-1 flex flex-col bg-gradient-to-b from-[#0f2016] to-[#0a150e]">
+                        <div className="flex-1 overflow-y-auto p-4 md:p-8 space-y-6">
+                            {messages.map((msg, i) => (
+                                <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                                    <div className={`max-w-[85%] rounded-2xl p-5 shadow-lg ${msg.role === 'user' ? 'bg-earthBrown border border-clay' : 'glass-panel'}`}>
+                                        {msg.role === 'ai' && <div className="flex items-center gap-2 mb-2 border-b border-sacredGold/20 pb-2"><Sparkles size={14} className="text-sacredGold"/> <span className="text-xs text-sacredGold font-bold">Rukhmini</span></div>}
+                                        <div className="prose prose-invert text-sm leading-relaxed" dangerouslySetInnerHTML={{ __html: formatText(msg.content) }}></div>
+                                    </div>
+                                </div>
+                            ))}
+                            {isTyping && <div className="text-sacredGold text-xs animate-pulse p-8">Rukhmini is meditating...</div>}
+                            <div ref={bottomRef}></div>
+                        </div>
+
+                        {/* INPUT */}
+                        <div className="p-4 bg-deepForest/90 border-t border-jungleDark">
+                            <div className="relative max-w-4xl mx-auto flex gap-2">
+                                <input 
+                                    type="text" 
+                                    value={input}
+                                    onChange={(e) => setInput(e.target.value)}
+                                    onKeyPress={(e) => e.key === 'Enter' && handleSend()}
+                                    placeholder="Ask about herbs, sleep, or digestion..."
+                                    className="flex-1 bg-[#162e22] text-parchment rounded-xl py-3 px-4 focus:outline-none border border-jungleDark focus:border-sacredGold"
+                                />
+                                <button onClick={handleSend} className="bg-sacredGold text-deepForest px-6 rounded-xl font-bold hover:bg-yellow-600 transition-colors shadow-lg">
+                                    <Send size={20} />
+                                </button>
+                            </div>
+                        </div>
+                    </main>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<RukhminiApp />);
+    </script>
+</body>
+</html>
